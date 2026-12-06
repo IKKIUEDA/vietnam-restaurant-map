@@ -4,6 +4,9 @@
 //   ・動くと青い点も動く(watchPosition)。現在地ボタンを押すと、地図が現在地について行く(地図を指で動かすと、ついて行くのをやめる)
 //   ・コンパス: 押すと、端末の向き(方角)を使って、青い点に「向いている方向」を出し、ボタンの針が北を指す
 //     (地図はいつも北が上。iPhone は、押したときに方角の利用の確認が出る)
+//   ・自動で現在地へ拡大: 位置情報をすでに許可している人は、地図を最初に開いたとき、現在地を中心に拡大して見せる
+//     (検索・絞り込みをしているとき、地図を指で動かしたあとは、動かさない。1回のアクセスで1回だけ)
+//     まだ許可していない人は、今まで通り(全体が見える地図)
 //   ・位置・方角は、この画面の中(メモリ)だけで使い、保存も送信もしない
 (function () {
   if (typeof map === "undefined" || typeof L === "undefined") return;
@@ -186,6 +189,7 @@
       (p) => {
         pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.min(p.coords.accuracy || 50, 2000), heading: p.coords.heading };
         render();
+        tryAutoCenter();
         if (firstFixPending || follow) {
           firstFixPending = false;
           if (follow) map.setView([pos.lat, pos.lng], Math.max(map.getZoom(), 16), { animate: true });
@@ -217,14 +221,58 @@
   // 指で地図を動かしたら、ついて行くのをやめる
   map.on("dragstart", () => {
     if (follow) setFollow(false);
+    autoCenterBlocked = true; // 自分で地図を動かした人の地図は、自動で動かさない
   });
+
+  // --- 位置情報を許可済みの人: 地図を最初に開いたとき、現在地を中心に拡大する ---
+  const AUTO_CENTER_ZOOM = 15; // 駅のまわりが見えるくらい(ホームの「近く」と同じ)
+  let autoCenterEnabled = false; // 位置情報を、すでに許可している(ページを開いたとき)
+  let autoCenterDone = false; // 1回のアクセスで1回だけ
+  let autoCenterBlocked = false; // 地図を動かした・検索や絞り込みの部品を触ったあとは、動かさない
+  function mapIsShown() {
+    const c = document.body.classList;
+    return !c.contains("view-home") && !c.contains("view-detail") && !c.contains("view-content-page");
+  }
+  // 検索・種類・料理・お気に入りのみ・スキャンの、どれかで絞り込んでいるか(そのときは、絞り込んだ結果の場所を見せたいので動かさない)
+  function isFiltering() {
+    try {
+      return (
+        (typeof favoritesOnly !== "undefined" && favoritesOnly) ||
+        (typeof selectedType !== "undefined" && typeof ALL !== "undefined" && selectedType !== ALL) ||
+        (typeof selectedDish !== "undefined" && typeof ALL !== "undefined" && selectedDish !== ALL) ||
+        (typeof searchInput !== "undefined" && searchInput && searchInput.value.trim() !== "") ||
+        (typeof scanBounds !== "undefined" && scanBounds)
+      );
+    } catch (e) {
+      return true;
+    }
+  }
+  function tryAutoCenter() {
+    if (!autoCenterEnabled || autoCenterDone || autoCenterBlocked || !pos || !mapIsShown()) return;
+    autoCenterDone = true;
+    if (isFiltering()) return;
+    map.setView([pos.lat, pos.lng], AUTO_CENTER_ZOOM, { animate: false });
+  }
+  // 地図の画面に切り替わったとき(ホーム・お店のページなどから)。切り替えの処理が終わってから試す
+  new MutationObserver(() => requestAnimationFrame(tryAutoCenter)).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  // 検索・エリア・種類の部品や、一覧を触ったあとは、自動で動かさない
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (event.target.closest && event.target.closest("#search-bar, .map-quick, #shop-list, .live-controls")) autoCenterBlocked = true;
+    },
+    true
+  );
 
   // すでに許可している人は、最初から現在地を出す(許可の確認は出さない)
   if (navigator.permissions && navigator.permissions.query) {
     navigator.permissions
       .query({ name: "geolocation" })
       .then((st) => {
-        if (st.state === "granted") start(false);
+        if (st.state === "granted") {
+          autoCenterEnabled = true;
+          start(false);
+        }
         st.onchange = () => {
           if (st.state === "granted") start(false);
           else if (st.state === "denied") stop();
