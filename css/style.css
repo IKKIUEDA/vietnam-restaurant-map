@@ -11433,18 +11433,20 @@ body.is-home-top .home-top .home-lead { margin-top: 16px; font-size: 0.95rem; }
   border-radius: 16px;
 }
 .area-list-grid .area-item-photo::after {
-  /* 文字が読みやすいように、写真の下半分を少し暗くする */
+  /* 文字が読みやすいように、写真全体を少しだけ暗くする */
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.55) 100%);
+  background: rgba(0, 0, 0, 0.28);
   pointer-events: none;
 }
+/* エリア名は、写真の真ん中に置く */
 .area-item-caption {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 16px;
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -11457,12 +11459,23 @@ body.is-home-top .home-top .home-lead { margin-top: 16px; font-size: 0.95rem; }
 }
 .area-list-grid .area-item-caption .area-item-name {
   margin: 0;
-  font-size: 1.6rem;
-  font-weight: 800;
-  line-height: 1.2;
+  font-size: 2.6rem;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
   color: #ffffff;
 }
-.area-item-place { font-size: 0.95rem; font-weight: 700; }
+/* 読み方(SHINJUKU など): 小さめの大文字、字の間を広く */
+.area-item-reading {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  padding-left: 0.32em; /* 字間の分だけ、右にずれて見えないように */
+}
+@media (min-width: 900px) {
+  .area-list-grid .area-item-caption .area-item-name { font-size: 3.4rem; }
+  .area-item-reading { font-size: 1.1rem; }
+}
 .area-list-grid .area-item-count { margin-top: 10px; font-size: 0.85rem; }
 .area-list-grid .home-area-credit { z-index: 2; }
 
