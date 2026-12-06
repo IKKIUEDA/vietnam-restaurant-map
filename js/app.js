@@ -550,12 +550,18 @@ function shopPhotoLabelHtml(shop) {
   const thumb = String(cover.secure_url).replace("/image/upload/", "/image/upload/c_fill,w_132,h_132,q_auto,f_auto/");
   return `<span class="shop-photo-label"><img src="${esc(thumb)}" alt="" width="44" height="44" loading="lazy"><span>${esc(pick(shop.name))}</span></span>`;
 }
+// お気に入りに登録したお店のピン: 右上に小さな金色の★(ロゴの星と同じ色)を付ける
+//   ・ログインしてお気に入りに登録した人だけに見える(ほかの人には、今まで通りのピン)
+//   ・近くのピンが数字の丸にまとまっている間(拡大レベル12より引いて見ているとき)は、丸の中に入る
+const FAV_STAR_BADGE =
+  '<span class="shop-fav-star" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11"><path fill="#fff" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg></span>';
 function createShopIcon(shop, withPhoto) {
   const style = SHOP_PIN_STYLES[shopType(shop || {})] || SHOP_PIN_STYLES.restaurant;
   const label = withPhoto ? shopPhotoLabelHtml(shop) : "";
+  const fav = shop && typeof isFavorite === "function" && isFavorite(shop);
   return L.divIcon({
-    className: style.className + (label ? " has-photo-label" : ""),
-    html: `${label}<span class="shop-pin"><span class="shop-pin-icon">${style.icon}</span></span>`,
+    className: style.className + (label ? " has-photo-label" : "") + (fav ? " is-favorite" : ""),
+    html: `${label}<span class="shop-pin"><span class="shop-pin-icon">${style.icon}</span></span>${fav ? FAV_STAR_BADGE : ""}`,
     iconSize: [36, 44],
     iconAnchor: [18, 38], // ピンの先が、実際の場所に来るようにする
     popupAnchor: [0, -36], // ポップアップは、ピンの上に開く
@@ -895,7 +901,17 @@ document.addEventListener("click", (event) => {
 });
 
 // 画面にあるすべての ♡ / ♥(一覧のカード・開いているポップアップ)と、「お気に入りのみ表示」ボタンを、いまの状態に合わせる
+// 地図のピンを、いまのお気に入りの状態に合わせる(★が変わったお店のピンだけ、作り直す)
+function updateFavoritePins() {
+  entries.forEach((entry) => {
+    const fav = isFavorite(entry.shop);
+    if (Boolean(entry.favPin) === fav) return;
+    entry.favPin = fav;
+    if (entry.marker && typeof entry.marker.setIcon === "function") entry.marker.setIcon(createShopIcon(entry.shop, true));
+  });
+}
 function renderFavorites() {
+  updateFavoritePins();
   const t = ui[currentLang];
   document.querySelectorAll(".fav-btn").forEach((btn) => {
     const on = isFavorite(entries[Number(btn.dataset.idx)].shop);

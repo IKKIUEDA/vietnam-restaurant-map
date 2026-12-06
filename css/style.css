@@ -12074,3 +12074,21 @@ body.is-photo-lightbox .todo-back,
 body.is-review-writing .todo-back {
   display: none;
 }
+
+/* ===== お気に入りに登録したお店のピン: 右上の金色の★(js/app.js の createShopIcon) ===== */
+.shop-marker.is-favorite { overflow: visible; }
+.shop-fav-star {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  background: #e3aa22;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.shop-fav-star svg { display: block; }
