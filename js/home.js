@@ -57,7 +57,7 @@ const HOME_TEXT = {
     tabsLabel: "メインメニュー",
     tabHome: "ホーム",
     tabMap: "地図",
-    tabAccount: "アカウント",
+    tabAccount: "マイアカウント",
   },
   en: {
     catch: "Find Vietnam in Japan.",
@@ -108,7 +108,7 @@ const HOME_TEXT = {
     tabsLabel: "Main menu",
     tabHome: "Home",
     tabMap: "Map",
-    tabAccount: "Account",
+    tabAccount: "My Account",
   },
   vi: {
     catch: "Tìm Việt Nam tại Nhật Bản.",
