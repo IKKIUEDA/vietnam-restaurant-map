@@ -12334,3 +12334,90 @@ body.is-review-writing .todo-back {
     gap: 6px;
   }
 }
+
+/* =====================================================================
+   保存したお店(?view=saved): 横3列のマス目に、お店の写真を並べる(スマホ・PC 共通)
+   ・写真の下のほうに、店名とエリアを小さく重ねる(読みやすいように、下だけ少し暗く)
+   ・右上の保存ボタンで、保存を外せる
+   ===================================================================== */
+.saved-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.saved-tile {
+  position: relative;
+}
+.saved-tile-link {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #eef1ec;
+  color: #ffffff;
+  text-decoration: none;
+}
+.saved-tile-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.saved-tile-img.is-default {
+  object-fit: contain;
+  padding: 18%;
+  box-sizing: border-box;
+}
+.saved-tile-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.6) 100%);
+  pointer-events: none;
+}
+.saved-tile-text {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 7px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.saved-tile-name {
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.3;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.saved-tile-area {
+  font-size: 0.68rem;
+  opacity: 0.92;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.saved-tile .card-save {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+}
+@media (min-width: 900px) {
+  .saved-grid { gap: 8px; }
+  .saved-tile-text { left: 12px; right: 12px; bottom: 10px; }
+  .saved-tile-name { font-size: 1rem; }
+  .saved-tile-area { font-size: 0.82rem; }
+  .saved-tile .card-save { top: 10px; right: 10px; width: 38px; height: 38px; }
+}
