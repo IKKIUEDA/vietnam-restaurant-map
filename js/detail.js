@@ -207,6 +207,7 @@ function showList(forHome = false) {
     listMapNeedsFit = false;
     fitVisibleShops();
   }
+  if (typeof ensurePcSideList === "function") ensurePcSideList(); // PC: 地図の左に、お店の一覧を出す(js/app.js)
   if (wasAltView) {
     // 一覧の状態(検索・絞り込み・地図の位置)は、そのまま残っている。スクロール位置を戻して、見ていたお店を強調する
     shopListPanel.scrollTop = listScrollTop;

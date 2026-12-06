@@ -12160,3 +12160,65 @@ body.is-review-writing .todo-back {
   .lang-menu-item:hover { background: #f1f4ef; }
   .lang-menu-item.is-on { color: #1f5e23; background: #e8f3e8; }
 }
+
+/* =====================================================================
+   PC(900px 以上)の地図の画面: 左にお店の一覧(上から下へスクロール)、右に地図
+   ・スマホの一覧オーバーレイ(#scan-overlay)を開いたままにして、「左に一覧・右に地図」に並べる(js/app.js の ensurePcSideList)
+   ・「← 戻る」の帯、シートの取っ手、「〇件をリストで見る」「スキャンする」は、PC では使わない
+     (一覧は、地図に映っている範囲のお店に、自動で変わるため)
+   ===================================================================== */
+.pc-list-head { display: none; }
+@media (min-width: 900px) {
+  #scan-overlay .scan-overlay-header,
+  #scan-overlay .scan-sheet-handle,
+  #list-overlay-panel,
+  #scan-panel {
+    display: none !important;
+  }
+  .scan-overlay-stage {
+    display: flex;
+  }
+  .scan-overlay-stage .scan-overlay-map-slot {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-width: 0;
+  }
+  .scan-overlay-sheet,
+  .scan-overlay-sheet[data-state] {
+    position: relative;
+    order: -1;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    transform: none;
+    flex: none;
+    width: 440px;
+    height: auto !important;
+    border-radius: 0;
+    border-right: 1px solid #e3e6df;
+    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.05);
+    transition: none;
+  }
+  .pc-list-head {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 16px 20px 12px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1d2a22;
+    background: #ffffff;
+    border-bottom: 1px solid #eceee8;
+  }
+  .pc-list-head b {
+    font-size: 1.1rem;
+    color: #2e7d32;
+  }
+  /* 地図のピンで選んだお店: 緑の背景と、左の緑の線 */
+  .scan-overlay-item.is-selected {
+    background: #eef6ee;
+    box-shadow: inset 4px 0 0 #2e7d32;
+  }
+}
