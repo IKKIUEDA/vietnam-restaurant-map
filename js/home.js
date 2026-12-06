@@ -617,14 +617,13 @@ function areaListItemsHtml() {
       return (
         `<li class="area-item">` +
         `<button type="button" class="area-item-main" data-home-area="${esc(a.station)}">` +
-        // 横長の写真の上に、エリア名と「新宿、東京」(エリア・都道府県)を重ねる
+        // 横長の写真の真ん中に、エリア名を大きく、その下に読み方を小さく重ねる
+        //   日本語: 「新宿」の下に「SHINJUKU」/ 英語・ベトナム語: 「Shinjuku」の下に「新宿」(駅の看板の文字と見比べられるように)
         `<span class="area-item-photo" style="background-color:${a.color}">` +
         (a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy" width="480" height="336">` : "") +
         `<span class="area-item-caption">` +
         `<span class="area-item-name">${esc(pick(a.name))}</span>` +
-        (HOME_AREA_PREFS[a.pref]
-          ? `<span class="area-item-place">${esc(pick(a.name))}${currentLang === "ja" ? "、" : ", "}${esc(pick(HOME_AREA_PREFS[a.pref]))}</span>`
-          : "") +
+        `<span class="area-item-reading"${currentLang === "ja" ? ' lang="en"' : ' lang="ja"'}>${esc(currentLang === "ja" ? String(a.name.en || "").toUpperCase() : a.name.ja)}</span>` +
         `</span>` +
         (a.image && a.credit ? `<span class="home-area-credit">${esc(a.credit)}</span>` : "") +
         `</span>` +
