@@ -435,7 +435,9 @@ function homeAreaCardsHtml() {
       return (
         `<li><button type="button" class="home-area${a.image ? " has-image" : ""}" style="background-color:${a.color}" data-home-area="${esc(a.station)}">` +
         (a.image ? `<img class="home-area-img" src="${esc(a.image)}" alt="" loading="lazy" width="480" height="336">` : "") +
+        // 写真の真ん中に、エリア名を大きく、その下に読み方(日本語: SHINJUKU / 英語・ベトナム語: 新宿)。件数はその下に小さく
         `<span class="home-area-name">${esc(pick(a.name))}</span>` +
+        `<span class="home-area-reading"${currentLang === "ja" ? ' lang="en"' : ' lang="ja"'}>${esc(currentLang === "ja" ? String(a.name.en || "").toUpperCase() : a.name.ja)}</span>` +
         `<span class="home-area-count">${esc(homeText().areaCount(n))}</span>` +
         (a.image && a.credit ? `<span class="home-area-credit">${esc(a.credit)}</span>` : "") +
         `</button></li>`

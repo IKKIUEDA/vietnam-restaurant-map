@@ -12235,3 +12235,41 @@ body.is-review-writing .todo-back {
     box-shadow: inset 4px 0 0 #2e7d32;
   }
 }
+
+/* =====================================================================
+   ホームの「エリアから探す」のカード: エリア一覧のページと同じ見せ方
+   ・写真の真ん中に、エリア名を大きく、その下に読み方(SHINJUKU など)を小さく。件数はその下
+   ・写真全体を少しだけ暗くして、白い文字を読みやすくする
+   ===================================================================== */
+.home-areas .home-area {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+}
+.home-areas .home-area.has-image::after {
+  background: rgba(0, 0, 0, 0.3);
+}
+.home-areas .home-area-name {
+  font-size: 2.2rem;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  text-shadow: none;
+}
+.home-area-reading {
+  position: relative;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  padding-left: 0.32em; /* 字間の分だけ、右にずれて見えないように */
+}
+.home-areas .home-area-count {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  opacity: 0.9;
+}
+@media (min-width: 900px) {
+  .home-areas .home-area-name { font-size: 2.8rem; }
+  .home-area-reading { font-size: 1rem; }
+}
