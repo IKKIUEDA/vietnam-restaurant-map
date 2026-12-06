@@ -362,7 +362,7 @@ const HOME_ICONS = {
   plus: '<path d="M12 5v14M5 12h14"></path>',
   close: '<path d="M6 6l12 12M18 6L6 18"></path>',
   check: '<path d="M5 12l4 4 10-10"></path>',
-  back: '<path d="M15 5l-7 7 7 7"></path>',
+  back: '<path d="M19 12H5"></path><path d="M11 6l-6 6 6 6"></path>', // 戻る「←」(お店のページなどの、左下の丸いボタンと同じ矢印)
   forward: '<path d="M9 5l7 7-7 7"></path>',
   sparkle: '<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path>',
   fnb: '<path d="M7 3v7a2 2 0 0 0 2 2v9"></path><path d="M5 3v5M9 3v5"></path><path d="M14 9h6v5a3 3 0 0 1-3 3h0a3 3 0 0 1-3-3z"></path><path d="M17 17v4M15 21h4"></path><path d="M15 5c-.6 1 .6 1.6 0 2.6M18 5c-.6 1 .6 1.6 0 2.6"></path>',
@@ -1281,4 +1281,23 @@ function ensureHeaderSearch() {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && isInput(event.target)) event.target.blur();
   });
+})();
+
+
+// ---------------------------------------------------------------------
+// 左下に浮かぶ「←」戻るボタン(.todo-back。カテゴリー・エリア・人のページ・アカウント・特集・リストなど)
+//   ・ボタンは画面に固定(CSS)。下のタブ(ホーム・地図・アカウント)に重ならないよう、
+//     ホーム画面の枠の下に、どれだけ別の部品があるかを測って、CSS に伝える
+// ---------------------------------------------------------------------
+(function watchHomeViewBottom() {
+  const view = document.getElementById("home-view");
+  if (!view) return;
+  const update = () => {
+    if (view.hidden) return;
+    const gap = Math.max(0, Math.round(window.innerHeight - view.getBoundingClientRect().bottom));
+    document.documentElement.style.setProperty("--home-view-gap", gap + "px");
+  };
+  window.addEventListener("resize", update);
+  if (typeof ResizeObserver === "function") new ResizeObserver(update).observe(view);
+  update();
 })();

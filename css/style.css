@@ -12026,3 +12026,51 @@ body.is-review-writing .detail-back-fab {
   overflow-x: hidden;
   overscroll-behavior-x: none;
 }
+
+/* =====================================================================
+   カテゴリー・エリア・人のページ・アカウント・特集・リストなどの「戻る」(.todo-back)
+   ・お店のページと同じ、画面の左下に浮かぶ半透明の丸い「←」ボタンにする(左上には置かない)
+   ・下のタブ(ホーム・地図・アカウント)には重ならない(--home-view-gap は js/home.js で測る)
+   ===================================================================== */
+.todo-back {
+  position: fixed;
+  left: 24px;
+  bottom: calc(var(--home-view-gap, 64px) + 24px);
+  z-index: 800;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  color: #ffffff;
+  background: rgba(40, 40, 40, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  -webkit-tap-highlight-color: transparent;
+}
+.todo-back svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.4;
+}
+.todo-back:active {
+  transform: scale(0.94);
+  background: rgba(40, 40, 40, 0.7);
+}
+@media (hover: hover) {
+  .todo-back:hover { background: rgba(40, 40, 40, 0.7); }
+}
+@media (max-width: 600px) {
+  .todo-back {
+    left: 16px;
+    bottom: calc(var(--home-view-gap, 64px) + 16px);
+  }
+}
+/* 見出しの左に「戻る」が無くなった分、見出しを少し右へ(左端にくっつかないように) */
+.todo-create-head .todo-back + * {
+  margin-left: 8px;
+}
+/* 写真の拡大表示中・レビューを書いている間は隠す(それぞれに「閉じる」がある) */
+body.is-photo-lightbox .todo-back,
+body.is-review-writing .todo-back {
+  display: none;
+}
