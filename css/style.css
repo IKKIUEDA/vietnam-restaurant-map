@@ -12092,3 +12092,71 @@ body.is-review-writing .todo-back {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 .shop-fav-star svg { display: block; }
+
+/* =====================================================================
+   PC の右上の言語の切り替え: 「🌐 Language ⌄」のボタンと、小さな一覧(js/lang-menu.js)
+   ・PC(900px 以上)だけ。スマホは、これまで通りの「日本語 ⌄」(#lang-select)
+   ===================================================================== */
+.lang-menu { display: none; }
+@media (min-width: 900px) {
+  header #lang-select { display: none; }
+  .lang-menu {
+    position: relative;
+    display: block;
+    flex: none;
+  }
+  .lang-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 12px 0 14px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #1d2a22;
+    background: #ffffff;
+    border: 1px solid #c9cfc6;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+  .lang-menu-btn:hover,
+  .lang-menu.is-open .lang-menu-btn {
+    background: #f1f4ef;
+  }
+  .lang-menu-btn svg:first-child { color: #2e7d32; }
+  .lang-menu-btn svg:last-child { transition: transform 0.15s; }
+  .lang-menu.is-open .lang-menu-btn svg:last-child { transform: rotate(180deg); }
+  .lang-menu-list {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 1200;
+    min-width: 180px;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: #ffffff;
+    border: 1px solid #e3e6df;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  }
+  .lang-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1d2a22;
+    text-align: left;
+    background: none;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .lang-menu-item:hover { background: #f1f4ef; }
+  .lang-menu-item.is-on { color: #1f5e23; background: #e8f3e8; }
+}
