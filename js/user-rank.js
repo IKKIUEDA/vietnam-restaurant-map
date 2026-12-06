@@ -111,7 +111,6 @@ function userRankProgressHtml(stats) {
     `<span class="urank-progress-num">${esc(x.progress(done, span))}</span></div>` +
     `<div class="urank-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${span}" aria-valuenow="${done}"><span style="width:${pct}%"></span></div>` +
     `<p class="urank-progress-note">${esc(note)}</p>` +
-    `<p class="urank-progress-how">${esc(x.how)}</p>` +
     `</div>`
   );
 }

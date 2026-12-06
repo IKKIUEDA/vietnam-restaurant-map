@@ -238,8 +238,8 @@ watchAuth();
 function renderHeaderAccount() {
   // (ファイルの読み込み途中にも呼ばれるので、文言・アイコンは関数の中に置く)
   const HEADER_ACCOUNT_TEXT = {
-    ja: { login: "ログイン", account: "アカウント" },
-    en: { login: "Log in", account: "Account" },
+    ja: { login: "ログイン", account: "マイアカウント" },
+    en: { login: "Log in", account: "My Account" },
     vi: { login: "Đăng nhập", account: "Tài khoản" },
   };
   const HEADER_ACCOUNT_ICON =

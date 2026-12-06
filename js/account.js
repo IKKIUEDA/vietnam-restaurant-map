@@ -8,7 +8,7 @@
 
 const ACCOUNT_TEXT = {
   ja: {
-    title: "アカウント",
+    title: "マイアカウント",
     loginLead: "ログインすると、プロフィールの設定や、写真・レビューの投稿ができます",
     login: "ログイン・新規登録",
     loginTitle: "ログインまたは新規登録",
@@ -101,7 +101,7 @@ const ACCOUNT_TEXT = {
     stars: (n) => "★".repeat(n) + "☆".repeat(5 - n),
   },
   en: {
-    title: "Account",
+    title: "My Account",
     loginLead: "Log in to set up your profile and post photos and reviews",
     login: "Log in / Sign up",
     loginTitle: "Log in or sign up",
