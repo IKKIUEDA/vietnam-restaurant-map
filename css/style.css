@@ -12283,3 +12283,23 @@ body.is-review-writing .todo-back {
     opacity: 0.55;
   }
 }
+
+/* =====================================================================
+   PC(900px 以上)のエリア一覧のページ(?view=areas): 写真だけを、横に3つずつシンプルに並べる
+   ・「エリアを選ぶと、その駅の近くのお店を探せます」の文、「ベトナムスポット ○件」、
+     レストラン・カフェ・食材店のボタンは出さない(スマホは、これまで通り)
+   ・写真(エリア名)を押すと、これまで通りそのエリアのお店へ
+   ===================================================================== */
+@media (min-width: 900px) {
+  .area-list-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .area-list-lead,
+  .area-list-grid .area-item-count,
+  .area-list-grid .area-chips {
+    display: none;
+  }
+  .area-list-grid .area-item-caption .area-item-name { font-size: 2.8rem; }
+  .area-list-grid .area-item-reading { font-size: 1rem; }
+}
