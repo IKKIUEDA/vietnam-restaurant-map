@@ -12303,3 +12303,34 @@ body.is-review-writing .todo-back {
   .area-list-grid .area-item-caption .area-item-name { font-size: 2.8rem; }
   .area-list-grid .area-item-reading { font-size: 1rem; }
 }
+
+/* =====================================================================
+   PC(900px 以上)のプロフィール画面(自分のアカウント・ほかの人のページ): コンパクトに
+   ・プロフィールの欄(カード・編集/シェアのボタン・フォローのボタン)は、今の 2/3 の幅にして、真ん中に置く
+   ・写真は横4枚(画面いっぱいで開いたとき、写真の1列目まで見えるように)
+   ===================================================================== */
+@media (min-width: 900px) {
+  .acct-section > .acct-profile,
+  .acct-section > .acct-action-row,
+  .acct-section > .acct-actions,
+  .acct-section > .acct-follow-row {
+    width: 66.667%;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+  }
+  .acct-section > .acct-profile {
+    padding: 16px 20px;
+    row-gap: 8px;
+  }
+  .acct-section > .acct-action-row {
+    margin-top: 10px;
+  }
+  .acct-section .urank-progress-note {
+    font-size: 0.75rem;
+  }
+  .acct-photos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
