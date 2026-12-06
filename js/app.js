@@ -693,10 +693,12 @@ function setSelected(entry, toTop = false) {
   // どのお店がよく見られているか(地図のピン・一覧から選ばれたとき)
   if (entry) trackEvent("select_shop", { shop_id: entry.shop.id, shop_name: pick(entry.shop.name), shop_type: shopType(entry.shop) });
   if (selectedEntry) selectedEntry.item.classList.remove("selected"); // 前の選択を解除
+  if (!entry) markPcListSelected(null, false);
   selectedEntry = entry;
   if (entry) {
     expandToEntry(entry); // 階層(アコーディオン)表示のときは、そのお店の都道府県・エリアを開く
     entry.item.classList.add("selected");
+    markPcListSelected(entry, true);
     if (toTop) {
       // 一覧の中だけをスクロールする(ページ全体は動かさない)
       const panel = document.getElementById("shop-list");
@@ -1404,10 +1406,21 @@ function resortScanOverlay() {
 function renderScanOverlay() {
   const t = ui[currentLang];
   renderScanOverlayTexts();
-  const shown = sortByActivity(listOrder.filter((entry) => entry.visible));
-  scanOverlayList.innerHTML = shown.length
-    ? shown.map((entry) => scanOverlayCardHtml(entry)).join("")
-    : `<li class="scan-overlay-empty">${esc(t.scanOverlayEmpty)}</li>`;
+  let shown = sortByActivity(listOrder.filter((entry) => entry.visible));
+  // PC の左の一覧: 地図にいま映っている範囲のお店だけを出す(地図を動かすと、一覧も変わる)
+  let pcHead = "";
+  if (isPcSideList()) {
+    const bounds = map.getContainer().offsetWidth > 0 ? map.getBounds() : null;
+    if (bounds) shown = shown.filter((entry) => bounds.contains([entry.shop.lat, entry.shop.lng]));
+    const x = PC_LIST_TEXT[currentLang] || PC_LIST_TEXT.ja;
+    pcHead = `<li class="pc-list-head" aria-live="polite">${x.head(shown.length)}</li>`;
+  }
+  scanOverlayList.innerHTML =
+    pcHead +
+    (shown.length
+      ? shown.map((entry) => scanOverlayCardHtml(entry)).join("")
+      : `<li class="scan-overlay-empty">${esc(isPcSideList() ? (PC_LIST_TEXT[currentLang] || PC_LIST_TEXT.ja).empty : t.scanOverlayEmpty)}</li>`);
+  if (selectedEntry) markPcListSelected(selectedEntry, false);
   shown.forEach((entry) => {
     updateScanOverlayCard(entry, "photo"); // まずは、いま分かっている画像(いつもの画像 or すでに取得済みの写真)を出す
     loadScanOverlayPhoto(entry); // まだ取得していなければ、投稿された写真を読み込みに行く
@@ -1417,6 +1430,51 @@ function renderScanOverlay() {
     else updateScanOverlayCard(entry, "reviews");
   });
 }
+
+// ---------------------------------------------------------------------
+// PC(画面の幅が 900px 以上)の地図の画面: 左にお店の一覧、右に地図
+//   ・スマホの「一覧オーバーレイ」(#scan-overlay)を、PC では開いたままにして、CSS で「左に一覧・右に地図」に並べる
+//   ・一覧には、地図にいま映っている範囲のお店を出す(地図を動かす・拡大すると、一覧も変わる)
+//   ・地図のピンを押すと、一覧のそのお店が緑で強調され、見える位置までスクロールする
+// ---------------------------------------------------------------------
+const pcSideListMq = window.matchMedia("(min-width: 900px)");
+function isPcSideList() {
+  return pcSideListMq.matches;
+}
+const PC_LIST_TEXT = {
+  ja: { head: (n) => `地図の範囲のお店 <b>${n}</b> 件`, empty: "この範囲にはお店がありません。地図を動かすか、縮小してみてください" },
+  en: { head: (n) => `<b>${n}</b> spots in this map area`, empty: "No spots in this area. Try moving or zooming out the map" },
+  vi: { head: (n) => `<b>${n}</b> địa điểm trong khu vực bản đồ`, empty: "Không có địa điểm trong khu vực này. Hãy di chuyển hoặc thu nhỏ bản đồ" },
+};
+// 一覧の中の、選ばれたお店のカードを強調する(scroll: 見える位置までスクロールする)
+function markPcListSelected(entry, scroll) {
+  if (!isPcSideList()) return;
+  scanOverlayList.querySelectorAll(".scan-overlay-item.is-selected").forEach((li) => li.classList.remove("is-selected"));
+  if (!entry) return;
+  const li = scanOverlayList.querySelector(`.scan-overlay-item[data-idx="${entries.indexOf(entry)}"]`);
+  if (!li) return;
+  li.classList.add("is-selected");
+  if (scroll) li.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+// 地図の画面を出しているとき(PC)は、一覧を開いておく
+function ensurePcSideList() {
+  const c = document.body.classList;
+  if (!isPcSideList() || c.contains("view-home") || c.contains("view-detail") || c.contains("view-content-page")) return;
+  openScanOverlay(scanOverlayOpen ? scanOverlayReason : "list");
+}
+// 地図を動かし終わったら、一覧を作り直す(続けて動かしたときは、止まってから1回)
+let pcListMoveTimer = null;
+map.on("moveend", () => {
+  if (!isPcSideList() || !scanOverlayOpen) return;
+  clearTimeout(pcListMoveTimer);
+  pcListMoveTimer = setTimeout(renderScanOverlay, 250);
+});
+// 画面の幅が変わったとき(PC ⇔ スマホの幅)
+pcSideListMq.addEventListener("change", () => {
+  if (isPcSideList()) ensurePcSideList();
+  else if (scanOverlayOpen && !isFilterActive()) closeScanOverlay();
+  else if (scanOverlayOpen) renderScanOverlay();
+});
 
 // オーバーレイを開く(まだ開いていなければ、本物の地図をこの中に移動する。すでに開いていれば、中身だけ作り直す)
 //   reason: "scan"(🔍スキャンする) / "list"(検索・絞り込み・「リストで見る」ボタン)。見出しの文字を切り替えるだけで、中身の作り方は同じ
@@ -1460,6 +1518,7 @@ function setSheetState(state, animate = true) {
 }
 // 表示中のお店が、シートより上(地図が見えている部分)に収まるように、地図を合わせる
 function fitShownAboveSheet() {
+  if (isPcSideList()) return; // PC の左の一覧は、地図に重ならないので、地図は動かさない(見ていた場所のまま)
   const shown = entries.filter((entry) => entry.visible);
   if (!scanOverlayOpen || !shown.length || map.getContainer().offsetWidth === 0) return;
   const sheetH = sheetState === "full" ? 0 : scanSheet.offsetHeight;
@@ -2204,6 +2263,7 @@ function applyFilters(onlyIfChanged = false, skipFit = false) {
     }
   }
   syncMobileListOverlay(); // スマホでは、絞り込み条件に合わせて、一覧オーバーレイを自動で開閉する(PC では何もしない)
+  if (isPcSideList() && scanOverlayOpen) renderScanOverlay(); // PC の左の一覧も、絞り込みに合わせて作り直す
 }
 
 // 種類を選ぶ(食材店・カフェを選んだときは、料理の絞り込みを「すべて」に戻す。料理の情報がないため)
