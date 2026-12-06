@@ -3,14 +3,16 @@
 //     選ぶと、その駅で検索したのと同じように、地図と一覧がそのエリアのお店になる
 //   ・カテゴリーから探す: 押すと、レストラン・カフェ・食材店の一覧が開く。選ぶとその種類だけになる
 //     (選んでいる間は、ボタンにその種類の名前が出る。「すべてのカテゴリー」で元に戻る)
+//   ・保存したお店: 押すと、保存した(しおりマークを押した)お店だけになる。もう一度押すと元に戻る
+//     (まだ何も保存していないときは、一覧に「保存すると、ここに保存したリストが表示されます」と出す。js/app.js)
 //   ・状態は、検索ボックス・種類の絞り込み(js/app.js)と同じものを使う(別の絞り込みは作らない)
 const MAP_QUICK_TEXT = {
   ja: { area: "エリア", allAreas: "すべてのエリア", areaTitle: "エリアを選ぶ", close: "閉じる",
-        category: "カテゴリーから探す", allCategories: "すべてのカテゴリー", categoryTitle: "カテゴリーを選ぶ" },
+        category: "カテゴリーから探す", allCategories: "すべてのカテゴリー", categoryTitle: "カテゴリーを選ぶ", saved: "保存したお店" },
   en: { area: "Area", allAreas: "All areas", areaTitle: "Choose an area", close: "Close",
-        category: "Browse by category", allCategories: "All categories", categoryTitle: "Choose a category" },
+        category: "Browse by category", allCategories: "All categories", categoryTitle: "Choose a category", saved: "Saved spots" },
   vi: { area: "Khu vực", allAreas: "Tất cả khu vực", areaTitle: "Chọn khu vực", close: "Đóng",
-        category: "Tìm theo danh mục", allCategories: "Tất cả danh mục", categoryTitle: "Chọn danh mục" },
+        category: "Tìm theo danh mục", allCategories: "Tất cả danh mục", categoryTitle: "Chọn danh mục", saved: "Đã lưu" },
 };
 function mapQuickText() {
   return MAP_QUICK_TEXT[currentLang] || MAP_QUICK_TEXT.ja;
@@ -91,6 +93,9 @@ function renderMapQuick() {
     `<button type="button" class="map-quick-chip map-quick-category${curType ? " is-on" : ""}" data-quick-toggle="category" aria-expanded="${mapQuickOpen === "category"}">` +
     (curType ? `${typeIcon(curType.key)}${esc(curType.label)}` : `<span aria-hidden="true">🗂️</span>${esc(x.category)}`) +
     `${caret}</button>` +
+    `<button type="button" class="map-quick-chip map-quick-saved${favoritesOnly ? " is-on" : ""}" data-quick-saved aria-pressed="${favoritesOnly}">` +
+    `<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="${favoritesOnly ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>` +
+    `${esc(x.saved)}</button>` +
     `</div>` +
     panel;
 }
@@ -112,6 +117,14 @@ document.addEventListener("click", (event) => {
     // 「〇〇駅」で検索したのと同じ(ホームの「エリアから探す」と同じ動き)。「すべて」は検索を消す
     searchInput.value = station ? station + "駅" : "";
     searchInput.dispatchEvent(new Event("input", { bubbles: true }));
+    renderMapQuick();
+    return;
+  }
+  // 保存したお店: 押すたびに、オン・オフ(「♡ 保存した店」と同じ切り替え。js/app.js)
+  if (t.closest("[data-quick-saved]")) {
+    mapQuickOpen = false;
+    favoritesOnly = !favoritesOnly;
+    applyFilters();
     renderMapQuick();
     return;
   }

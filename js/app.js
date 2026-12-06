@@ -1419,7 +1419,7 @@ function renderScanOverlay() {
     pcHead +
     (shown.length
       ? shown.map((entry) => scanOverlayCardHtml(entry)).join("")
-      : `<li class="scan-overlay-empty">${esc(isPcSideList() ? (PC_LIST_TEXT[currentLang] || PC_LIST_TEXT.ja).empty : t.scanOverlayEmpty)}</li>`);
+      : `<li class="scan-overlay-empty">${esc(scanOverlayEmptyText(t))}</li>`);
   if (selectedEntry) markPcListSelected(selectedEntry, false);
   shown.forEach((entry) => {
     updateScanOverlayCard(entry, "photo"); // まずは、いま分かっている画像(いつもの画像 or すでに取得済みの写真)を出す
@@ -1446,6 +1446,16 @@ const PC_LIST_TEXT = {
   en: { head: (n) => `<b>${n}</b> spots in this map area`, empty: "No spots in this area. Try moving or zooming out the map" },
   vi: { head: (n) => `<b>${n}</b> địa điểm trong khu vực bản đồ`, empty: "Không có địa điểm trong khu vực này. Hãy di chuyển hoặc thu nhỏ bản đồ" },
 };
+// 一覧が空のときの文: 「保存したお店」を押したのに、まだ何も保存していないときは、保存のしかたを伝える
+const SAVED_EMPTY_TEXT = {
+  ja: "保存したお店はまだありません。お店のしおりマークを押して保存すると、ここに保存したリストが表示されます",
+  en: "No saved spots yet. Tap the bookmark on a spot to save it, and your saved list will appear here",
+  vi: "Chưa có địa điểm đã lưu. Nhấn dấu đánh dấu trên địa điểm để lưu, danh sách đã lưu sẽ hiện ở đây",
+};
+function scanOverlayEmptyText(t) {
+  if (favoritesOnly && favorites.size === 0) return SAVED_EMPTY_TEXT[currentLang] || SAVED_EMPTY_TEXT.ja;
+  return isPcSideList() ? (PC_LIST_TEXT[currentLang] || PC_LIST_TEXT.ja).empty : t.scanOverlayEmpty;
+}
 // 一覧の中の、選ばれたお店のカードを強調する(scroll: 見える位置までスクロールする)
 function markPcListSelected(entry, scroll) {
   if (!isPcSideList()) return;
