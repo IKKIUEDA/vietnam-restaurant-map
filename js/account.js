@@ -519,21 +519,22 @@ function savedEntries() {
     .filter((e) => isFavorite(e.shop))
     .sort((a, b) => order.indexOf(favoriteKey(b.shop)) - order.indexOf(favoriteKey(a.shop)));
 }
-// 保存したお店の1行: 写真・名前・エリア、保存ボタン(押すと外せる)、→(お店のページへ)
+// 保存したお店の1マス(横3列のマス目): お店の写真をマスいっぱいに出し、下のほうに店名とエリアを小さく重ねる
+//   ・右上の保存ボタンで、保存を外せる / マスを押すと、お店のページへ
+//   ・写真は、お店の一覧と同じもの(トップ画像。無いお店は、いつもの画像)
 function savedRowHtml(entry) {
   const shop = entry.shop;
   const image = getShopImage(shop);
   const name = pick(shop.name);
   const area = pick(shop.area);
   return (
-    `<li class="saved-row">` +
-    `<a class="saved-link" href="${esc(shopUrl(shop.id))}" data-shop-id="${esc(shop.id)}">` +
-    `<img class="saved-thumb" src="${esc(image.src)}" alt="" loading="lazy" width="64" height="64">` +
-    `<span class="saved-text"><span class="saved-name">${esc(name)}</span>` +
-    (area ? `<span class="saved-area">📍 ${esc(area)}</span>` : "") +
+    `<li class="saved-tile">` +
+    `<a class="saved-tile-link" href="${esc(shopUrl(shop.id))}" data-shop-id="${esc(shop.id)}">` +
+    `<img class="saved-tile-img${image.isDefault ? " is-default" : ""}" src="${esc(image.src)}" alt="" loading="lazy" width="480" height="480">` +
+    `<span class="saved-tile-text"><span class="saved-tile-name">${esc(name)}</span>` +
+    (area ? `<span class="saved-tile-area">${esc(area)}</span>` : "") +
     `</span></a>` +
     cardSaveButtonHtml(shop) +
-    `<a class="saved-go" href="${esc(shopUrl(shop.id))}" data-shop-id="${esc(shop.id)}" aria-label="${esc(name)}">${homeIcon("forward", 20)}</a>` +
     `</li>`
   );
 }
@@ -563,7 +564,7 @@ function renderSavedPage() {
         `<button type="button" class="acct-guest-btn" data-acct-action="login">${esc(x.login)}</button></div>`
       : tabs +
         (list.length
-          ? `<ul class="saved-list">${list.map(savedRowHtml).join("")}</ul>`
+          ? `<ul class="saved-grid">${list.map(savedRowHtml).join("")}</ul>`
           : // 何も保存していない種類: 見出しと案内の文(画像はなし)
             `<div class="saved-none"><p class="saved-none-title">${esc(x.savedNoneTitle[tab])}</p>` +
             `<p class="saved-none-text">${esc(x.savedNoneText[tab])}</p></div>`)) +
