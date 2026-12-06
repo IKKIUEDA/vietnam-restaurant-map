@@ -3564,7 +3564,14 @@ function renderDetailStats() {
 
 // ヘッダーのロゴ・タイトルを押すと、一覧に戻る
 //   (ホームに戻る)
+//   ・PC(画面の幅が 900px 以上): ホームのページを読み込み直す(リロード)。新しいタブで開く操作(Cmd + クリックなど)は、そのまま
 document.getElementById("brand-link").addEventListener("click", (event) => {
+  if (window.matchMedia("(min-width: 900px)").matches) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    location.assign(appBase()); // ホーム(サイトの入口)を、読み込み直して開く
+    return;
+  }
   event.preventDefault();
   if (typeof isHomeDefault === "function" && isHomeDefault()) {
     if (!document.body.classList.contains("view-home")) navigate(homeUrl());

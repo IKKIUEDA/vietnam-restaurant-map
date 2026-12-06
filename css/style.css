@@ -12273,3 +12273,13 @@ body.is-review-writing .todo-back {
   .home-areas .home-area-name { font-size: 2.8rem; }
   .home-area-reading { font-size: 1rem; }
 }
+
+/* PC: ヘッダーのロゴ(ロゴの絵と「ベトナムフーディー」)にカーソルを合わせると、白っぽく薄くなる(押すとホームを読み込み直す。js/detail.js) */
+@media (min-width: 900px) and (hover: hover) {
+  .header-brand {
+    transition: opacity 0.2s ease;
+  }
+  .header-brand:hover {
+    opacity: 0.55;
+  }
+}
