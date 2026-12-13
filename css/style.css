@@ -12421,3 +12421,55 @@ body.is-review-writing .todo-back {
   .saved-tile-area { font-size: 0.82rem; }
   .saved-tile .card-save { top: 10px; right: 10px; width: 38px; height: 38px; }
 }
+
+/* ===== ログイン・新規会員登録の画面の上の、右から左へ流れる緑の帯(js/auth-page.js の authTickerHtml) =====
+   ・スマホ(899px以下)だけで表示し、PC(900px以上)では出さない
+   ・同じ並びを2つ続けて、半分(1つ分)動いたところで最初に戻すので、切れ目なく流れ続ける */
+.auth-ticker {
+  display: none;
+}
+@media (max-width: 899px) {
+  .auth-ticker {
+    display: block;
+    position: relative;
+    width: 100vw;
+    margin: 0 calc(50% - 50vw) 8px;
+    overflow: hidden;
+    background: #2e7d32;
+    color: #ffffff;
+  }
+  .auth-ticker-track {
+    display: flex;
+    width: max-content;
+    animation: authTickerFlow 36s linear infinite;
+  }
+  .auth-ticker-group {
+    display: flex;
+    flex-shrink: 0;
+  }
+  .auth-ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 22px 7px 0;
+    white-space: nowrap;
+  }
+  .auth-ticker-logo {
+    display: block;
+    width: auto;
+    height: 24px;
+  }
+  .auth-ticker-text {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+}
+@keyframes authTickerFlow {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+/* 動きを減らす設定の人には、帯を止めて表示する */
+@media (prefers-reduced-motion: reduce) {
+  .auth-ticker-track { animation: none; }
+}
