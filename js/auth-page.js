@@ -59,6 +59,32 @@ const AUTH_PAGE_TEXT = {
 function authPageText() {
   return AUTH_PAGE_TEXT[currentLang] || AUTH_PAGE_TEXT.ja;
 }
+
+// ログイン・新規会員登録の画面のいちばん上に出す、右から左へ流れる緑の帯(スマホだけ。PCでは css で非表示)
+//   ・ロゴマークと「日本の中にある、ベトナムを探そう。」を交互に並べて流す
+//   ・言語を切り替えると、文言もその言語に変わる
+const AUTH_TICKER_TEXT = {
+  ja: "日本の中にある、ベトナムを探そう。",
+  en: "Find Vietnam in Japan.",
+  vi: "Tìm Việt Nam tại Nhật Bản.",
+};
+function authTickerHtml() {
+  const text = AUTH_TICKER_TEXT[currentLang] || AUTH_TICKER_TEXT.ja;
+  const item =
+    `<span class="auth-ticker-item">` +
+    `<img class="auth-ticker-logo" src="images/logo.png" alt="" width="158" height="208">` +
+    `<span class="auth-ticker-text">${esc(text)}</span>` +
+    `</span>`;
+  // 切れ目なく流すために、同じ並びを2回続ける。飾りの帯なので、読み上げはしない
+  const group = item.repeat(6);
+  return (
+    `<div class="auth-ticker" aria-hidden="true">` +
+    `<div class="auth-ticker-track">` +
+    `<div class="auth-ticker-group">${group}</div>` +
+    `<div class="auth-ticker-group">${group}</div>` +
+    `</div></div>`
+  );
+}
 function authSignupUrl() {
   return appBase() + "?view=account&signup=1";
 }

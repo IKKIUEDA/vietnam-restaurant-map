@@ -582,6 +582,8 @@ function renderAccountPage() {
     homePage.innerHTML =
       // ログインしていないとき: シンプルに「ログインまたは新規登録」だけを、画面のまん中に
       //   (保存した店は、地図の「♡ 保存した店」から見られる。履歴を消すは、ログイン後のアカウント画面にある)
+      // いちばん上に、右から左へ流れる緑の帯(スマホだけ。js/auth-page.js)
+      (typeof authTickerHtml === "function" ? authTickerHtml() : "") +
       accountHeader(x.title) +
       (accountGoodbye ? `<p class="mylist-toast" role="status">${homeIcon("check", 18)}<span>${esc(accountGoodbye)}</span></p>` : "") +
       // ログイン・新規会員登録の入力欄を、画面に直接出す(js/auth-page.js)
