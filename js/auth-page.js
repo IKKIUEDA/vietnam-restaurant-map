@@ -13,7 +13,7 @@ const AUTH_PAGE_TEXT = {
     toLogin: "ログインはこちら",
     google: "Googleでログイン",
     googleSignup: "Googleで登録",
-    forgot: "パスワードを忘れた方(再設定)",
+    forgot: "パスワードを忘れた場合",
     passwordHint: "パスワード(6文字以上)",
     agreePrefix: "",
     agreeMid: "と",
