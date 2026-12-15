@@ -12500,3 +12500,32 @@ body.is-review-writing .todo-back {
     line-height: 1.9;
   }
 }
+
+/* ホームの「ベトナムフーディーでできること」: 押したカードを強調する(js/feature-guide.js)
+   ・濃い緑の枠、番号と見出しを緑に、見出しに下線 */
+.fg-card {
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.fg-card.is-picked {
+  border-color: #2e7d32;
+  box-shadow: 0 0 0 2px #2e7d32, var(--shadow-card);
+}
+.fg-card.is-picked .fg-num {
+  background: #2e7d32;
+  color: #ffffff;
+}
+.fg-card.is-picked .fg-name {
+  text-decoration: underline;
+  text-decoration-color: #2e7d32;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.fg-card:focus-visible {
+  outline: 3px solid #2e7d32;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .fg-card:not(.is-picked):hover { border-color: #9cc59e; }
+}
