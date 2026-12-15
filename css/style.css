@@ -12529,3 +12529,15 @@ body.is-review-writing .todo-back {
 @media (hover: hover) {
   .fg-card:not(.is-picked):hover { border-color: #9cc59e; }
 }
+
+/* 「このページをシェアする」: 各社の公式の形のロゴにする(X=黒い角丸の四角 / Facebook=青い丸 / LINE=緑のふきだし)
+   ・全部を丸く切り取らない。共有ボタンも X と同じ角丸の四角にそろえる */
+.home-share-btns { align-items: center; }
+.home-share-sns {
+  width: 60px;
+  height: 60px;
+  border-radius: 0;
+}
+.home-share-sns.is-x { background: #000000; border-radius: 14px; }
+.home-share-sns.is-line { background: transparent; }
+.home-share-sns.is-more { border-radius: 14px; }
