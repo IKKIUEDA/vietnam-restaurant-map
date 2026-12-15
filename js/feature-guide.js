@@ -39,7 +39,7 @@ function featureGuideHtml() {
   const cards = x.items
     .map(
       ([name, text], i) =>
-        `<li class="fg-card">` +
+        `<li class="fg-card" tabindex="0" aria-pressed="false">` +
         `<div class="fg-img"><img src="images/features/feature-${i + 1}.jpg?v=1" alt="" loading="lazy" width="720" height="480">` +
         `<span class="fg-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span></div>` +
         `<div class="fg-body">` +
@@ -57,3 +57,29 @@ function featureGuideHtml() {
     `</section>`
   );
 }
+
+
+// カードを押すと、そのカードを緑の枠で強調する(1枚だけ。もう一度押すと元に戻る)
+//   ・スマホ・PC 共通。横に引っ張ってスライドしただけのときは、強調しない(js/drag-scroll.js がクリックを取り消す)
+function toggleFeatureCard(card) {
+  const on = !card.classList.contains("is-picked");
+  card.closest(".fg-cards").querySelectorAll(".fg-card.is-picked").forEach((c) => {
+    c.classList.remove("is-picked");
+    c.setAttribute("aria-pressed", "false");
+  });
+  if (on) {
+    card.classList.add("is-picked");
+    card.setAttribute("aria-pressed", "true");
+  }
+}
+document.addEventListener("click", (event) => {
+  const card = event.target.closest && event.target.closest(".fg-card");
+  if (card) toggleFeatureCard(card);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const card = event.target.closest && event.target.closest(".fg-card");
+  if (!card || event.target !== card) return;
+  event.preventDefault();
+  toggleFeatureCard(card);
+});
