@@ -12473,3 +12473,30 @@ body.is-review-writing .todo-back {
 @media (prefers-reduced-motion: reduce) {
   .auth-ticker-track { animation: none; }
 }
+
+/* PC(900px 以上): ホームの赤い紹介欄を横長にして、文字を大きく(全画面でも小さく見えないように) */
+@media (min-width: 900px) {
+  .home-intro {
+    padding: 80px 40px 76px;
+  }
+  .home-intro-inner {
+    max-width: 1000px;
+  }
+  .home-intro-logo {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 22px;
+  }
+  .home-intro-logo img {
+    height: 58px;
+  }
+  .home-intro-title {
+    margin-bottom: 26px;
+    font-size: 3rem;
+  }
+  .home-intro-text {
+    margin-bottom: 18px;
+    font-size: 1.25rem;
+    line-height: 1.9;
+  }
+}
